@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:bus_tracker_user_app/ads/consent_manager.dart';
+import 'package:bus_tracker_user_app/ads/support_dialog.dart';
 import 'package:bus_tracker_user_app/screens/all_routes.dart';
 import 'package:bus_tracker_user_app/screens/emergency_page.dart';
 import 'package:bus_tracker_user_app/theme/app_theme.dart';
@@ -32,6 +34,7 @@ class _HomeState extends State<Home> {
   final ScrollController _homeScrollController = ScrollController();
   Timer? _noticeAutoSlideTimer;
   bool _showScrollHint = false;
+  bool _privacyOptionsRequired = false;
 
   final DatabaseReference _noticeRef = FirebaseDatabase.instanceFor(
     app: FirebaseDatabase.instance.app,
@@ -290,6 +293,21 @@ class _HomeState extends State<Home> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _updateScrollHintVisibility();
     });
+    _checkPrivacyOptions();
+  }
+
+  /// Quietly checks whether this user's region needs a "Privacy choices"
+  /// entry. Shows nothing and loads no ads.
+  Future<void> _checkPrivacyOptions() async {
+    try {
+      await ConsentManager.instance.refresh();
+      final required = await ConsentManager.instance.isPrivacyOptionsRequired();
+      if (mounted && required != _privacyOptionsRequired) {
+        setState(() => _privacyOptionsRequired = required);
+      }
+    } catch (_) {
+      // Consent status is optional for the rest of the app.
+    }
   }
 
   @override
@@ -496,6 +514,30 @@ class _HomeState extends State<Home> {
                   _showDisclaimerDialog();
                 },
               ),
+              ListTile(
+                leading: const Icon(
+                  Icons.volunteer_activism_outlined,
+                  color: Colors.redAccent,
+                ),
+                title: const Text('Support the app'),
+                subtitle: const Text('Watch an optional ad'),
+                onTap: () {
+                  Navigator.of(context).pop();
+                  showSupportDialog(context);
+                },
+              ),
+              if (_privacyOptionsRequired)
+                ListTile(
+                  leading: const Icon(
+                    Icons.privacy_tip_outlined,
+                    color: Colors.grey,
+                  ),
+                  title: const Text('Privacy choices'),
+                  onTap: () async {
+                    Navigator.of(context).pop();
+                    await ConsentManager.instance.showPrivacyOptions();
+                  },
+                ),
             ],
           ),
         ),
