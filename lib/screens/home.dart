@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:bus_tracker_user_app/ads/consent_manager.dart';
-import 'package:bus_tracker_user_app/ads/support_dialog.dart';
 import 'package:bus_tracker_user_app/screens/all_routes.dart';
 import 'package:bus_tracker_user_app/screens/emergency_page.dart';
 import 'package:bus_tracker_user_app/theme/app_theme.dart';
@@ -473,24 +472,42 @@ class _HomeState extends State<Home> {
               : Colors.grey.shade100,
           child: Column(
             children: [
-              DrawerHeader(
-                margin: EdgeInsets.zero,
+              // Same height as the default DrawerHeader, without its divider line.
+              Container(
+                width: double.infinity,
+                height: 161,
+                color: AppTheme.primaryGreen,
                 padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: isDark
-                      ? AppTheme.primaryGreen
-                      : theme.colorScheme.primary.withValues(alpha: 0.15),
-                ),
-                child: Align(
-                  alignment: Alignment.bottomLeft,
-                  child: Text(
-                    'Menu',
-                    style: TextStyle(
-                      fontSize: 24,
-                      fontWeight: FontWeight.bold,
-                      color: isDark ? Colors.white : theme.colorScheme.primary,
+                alignment: Alignment.bottomLeft,
+                child: const Row(
+                  children: [
+                    _LogoBadge(size: 64),
+                    SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            'BUP Bus Tracker',
+                            style: TextStyle(
+                              fontSize: 20,
+                              fontWeight: FontWeight.bold,
+                              color: Colors.white,
+                            ),
+                          ),
+                          SizedBox(height: 2),
+                          Text(
+                            'Menu',
+                            style: TextStyle(
+                              fontSize: 14,
+                              color: Colors.white70,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
+                  ],
                 ),
               ),
               SwitchListTile.adaptive(
@@ -512,18 +529,6 @@ class _HomeState extends State<Home> {
                 onTap: () {
                   Navigator.of(context).pop();
                   _showDisclaimerDialog();
-                },
-              ),
-              ListTile(
-                leading: const Icon(
-                  Icons.volunteer_activism_outlined,
-                  color: Colors.redAccent,
-                ),
-                title: const Text('Support the app'),
-                subtitle: const Text('Watch an optional ad'),
-                onTap: () {
-                  Navigator.of(context).pop();
-                  showSupportDialog(context);
                 },
               ),
               if (_privacyOptionsRequired)
@@ -1137,6 +1142,41 @@ class _HomeState extends State<Home> {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// The app logo in a white circle, used in the app bar and drawer header.
+class _LogoBadge extends StatelessWidget {
+  const _LogoBadge({required this.size});
+
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: size,
+      height: size,
+      padding: EdgeInsets.all(size / 16),
+      decoration: const BoxDecoration(
+        color: Colors.white,
+        shape: BoxShape.circle,
+      ),
+      child: ClipOval(
+        // The shield in the logo PNG sits off-centre (centre at x 51.9%,
+        // y 46.4%) with wide transparent margins. Shift it to the centre,
+        // then zoom so it fills the circle without clipping its top corners.
+        child: Transform.scale(
+          scale: 1.25,
+          child: FractionalTranslation(
+            translation: const Offset(-0.019, 0.036),
+            child: Image.asset(
+              'assets/images/BUP_BUS_TRACKER_LOGO.png',
+              fit: BoxFit.cover,
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

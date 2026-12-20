@@ -1,3 +1,4 @@
+import 'package:bus_tracker_user_app/ads/support_dialog.dart';
 import 'package:bus_tracker_user_app/screens/all_routes.dart';
 import 'package:bus_tracker_user_app/screens/home.dart';
 import 'package:bus_tracker_user_app/screens/routes_list_page.dart';
@@ -16,7 +17,14 @@ class _MainScreenState extends State<MainScreen> {
 
   final PageController _pageController = PageController();
 
+  static const int _supportIndex = 3;
+
   void _onItemTapped(int index) {
+    // The Support item opens a dialog instead of switching pages.
+    if (index == _supportIndex) {
+      showSupportDialog(context);
+      return;
+    }
     setState(() {
       _selectedIndex = index;
     });
@@ -64,6 +72,10 @@ class _MainScreenState extends State<MainScreen> {
           BottomNavigationBarItem(
             icon: Icon(Icons.directions_bus),
             label: 'All Routes',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.volunteer_activism_outlined),
+            label: 'Support',
           ),
         ],
         selectedItemColor: isDark
